@@ -40,7 +40,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setPattern(int userId, String pkg, int pattern) {
         try {
             getService().setPattern(userId, pkg, pattern);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -48,7 +48,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public int getPattern(int userId, String pkg) {
         try {
             return getService().getPattern(userId, pkg);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return CLOSE_MODE;
@@ -57,7 +57,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setCell(int userId, String pkg, BCell cell) {
         try {
             getService().setCell(userId, pkg, cell);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -65,7 +65,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setAllCell(int userId, String pkg, List<BCell> cells) {
         try {
             getService().setAllCell(userId, pkg, cells);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -73,7 +73,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public List<BCell> getNeighboringCell(int userId, String pkg) {
         try {
             return getService().getNeighboringCell(userId, pkg);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
@@ -82,7 +82,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public List<BCell> getGlobalNeighboringCell() {
         try {
             return getService().getGlobalNeighboringCell();
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
@@ -91,7 +91,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setNeighboringCell(int userId, String pkg, List<BCell> cells) {
         try {
             getService().setNeighboringCell(userId, pkg, cells);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -99,7 +99,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setGlobalCell(BCell cell) {
         try {
             getService().setGlobalCell(cell);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -107,7 +107,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setGlobalAllCell(List<BCell> cells) {
         try {
             getService().setGlobalAllCell(cells);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -115,7 +115,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setGlobalNeighboringCell(List<BCell> cells) {
         try {
             getService().setGlobalNeighboringCell(cells);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -123,7 +123,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public BCell getCell(int userId, String pkg) {
         try {
             return getService().getCell(userId, pkg);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
@@ -132,7 +132,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public List<BCell> getAllCell(int userId, String pkg) {
         try {
             return getService().getAllCell(userId, pkg);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return new ArrayList<>();
@@ -141,7 +141,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setLocation(int userId, String pkg, BLocation location) {
         try {
             getService().setLocation(userId, pkg, location);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -149,7 +149,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public BLocation getLocation(int userId, String pkg) {
         try {
             return getService().getLocation(userId, pkg);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
@@ -158,7 +158,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void setGlobalLocation(BLocation location) {
         try {
             getService().setGlobalLocation(location);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -166,7 +166,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public BLocation getGlobalLocation() {
         try {
             return getService().getGlobalLocation();
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
@@ -175,7 +175,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void requestLocationUpdates(IBinder listener) {
         try {
             getService().requestLocationUpdates(listener, BActivityThread.getAppPackageName(), BActivityThread.getUserId());
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -183,7 +183,7 @@ public class BLocationManager extends BlackManager<IBLocationManagerService> {
     public void removeUpdates(IBinder listener) {
         try {
             getService().removeUpdates(listener);
-        } catch (RemoteException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

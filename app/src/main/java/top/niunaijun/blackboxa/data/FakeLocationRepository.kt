@@ -17,11 +17,21 @@ class FakeLocationRepository {
     }
 
     private fun getPattern(userId: Int, pkg: String): Int {
-        return BLocationManager.get().getPattern(userId, pkg)
+        return try {
+            BLocationManager.get().getPattern(userId, pkg)
+        } catch (e: Throwable) {
+            Log.w(TAG, "getPattern gagal untuk $pkg: ${e.message}")
+            BLocationManager.CLOSE_MODE
+        }
     }
 
     private fun getLocation(userId: Int, pkg: String): BLocation? {
-        return BLocationManager.get().getLocation(userId, pkg)
+        return try {
+            BLocationManager.get().getLocation(userId, pkg)
+        } catch (e: Throwable) {
+            Log.w(TAG, "getLocation gagal untuk $pkg: ${e.message}")
+            null
+        }
     }
 
     fun setLocation(userId: Int, pkg: String, location: BLocation) {
@@ -33,30 +43,42 @@ class FakeLocationRepository {
         appsFakeLiveData: MutableLiveData<List<FakeLocationBean>>
     ) {
         val installedList = mutableListOf<FakeLocationBean>()
-        val installedApplications: List<ApplicationInfo> =
-            BlackBoxCore.get().getInstalledApplications(0, userID)
-        
-        for (installedApplication in installedApplications) {
+        try {
+            val installedApplications: List<ApplicationInfo> =
+                BlackBoxCore.get().getInstalledApplications(0, userID) ?: emptyList()
+            val pm = BlackBoxCore.getPackageManager()
 
-
-
-
-
-
-
-
-            val info = FakeLocationBean(
-                userID,
-                installedApplication.loadLabel(BlackBoxCore.getPackageManager()).toString(),
-                installedApplication.loadIcon(BlackBoxCore.getPackageManager()),
-                installedApplication.packageName,
-                getPattern(userID, installedApplication.packageName),
-                getLocation(userID, installedApplication.packageName)
-            )
-            installedList.add(info)
+            for (app in installedApplications) {
+                // Satu app bermasalah tidak boleh membuat seluruh daftar hilang.
+                try {
+                    val name = try {
+                        app.loadLabel(pm).toString()
+                    } catch (e: Throwable) {
+                        app.packageName
+                    }
+                    val icon = try {
+                        app.loadIcon(pm)
+                    } catch (e: Throwable) {
+                        pm.defaultActivityIcon
+                    }
+                    installedList.add(
+                        FakeLocationBean(
+                            userID,
+                            name,
+                            icon,
+                            app.packageName,
+                            getPattern(userID, app.packageName),
+                            getLocation(userID, app.packageName)
+                        )
+                    )
+                } catch (e: Throwable) {
+                    Log.w(TAG, "Lewati ${app.packageName}: ${e.message}")
+                }
+            }
+        } catch (e: Throwable) {
+            Log.e(TAG, "Gagal memuat daftar app ruang $userID", e)
         }
-
-        Log.d(TAG, installedList.joinToString(","))
+        // Selalu kirim hasil, supaya layar tidak menggantung di "loading".
         appsFakeLiveData.postValue(installedList)
     }
 }

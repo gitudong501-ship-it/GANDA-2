@@ -1,0 +1,6 @@
+PERBAIKAN: daftar app di menu Lokasi Palsu kosong di semua ruang
+
+Unggah 2 file ini ke GitHub (path sama, akan menimpa), lalu jalankan Actions > Build Cloner APK:
+1. Bcore/src/main/java/top/niunaijun/blackbox/fake/frameworks/BLocationManager.java   (dari paket-05)
+2. app/src/main/java/top/niunaijun/blackboxa/data/FakeLocationRepository.kt            (dari paket-08)
+Unggah ISI folder (Bcore/, app/), bukan folder paket-xx.
