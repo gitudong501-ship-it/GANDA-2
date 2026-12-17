@@ -7,4 +7,9 @@
             android:title="@string/filter"
             android:icon="@drawable/ic_search"
             app:showAsAction="always" />
+
+    <item
+            android:id="@+id/fake_apply_all"
+            android:title="@string/fake_apply_all"
+            app:showAsAction="never" />
 </menu>

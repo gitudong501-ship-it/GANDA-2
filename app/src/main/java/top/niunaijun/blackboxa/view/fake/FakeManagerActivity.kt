@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
+import android.view.MenuItem
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModelProvider
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import cbfg.rvadapter.RVAdapter
 import com.afollestad.materialdialogs.MaterialDialog
 import com.ferfalk.simplesearchview.SimpleSearchView
+import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.entity.location.BLocation
 import top.niunaijun.blackbox.fake.frameworks.BLocationManager
 import top.niunaijun.blackboxa.R
@@ -129,6 +131,11 @@ class FakeManagerActivity : BaseActivity() {
                     val longitude = data.getDoubleExtra("longitude", 0.0)
                     val pkg = data.getStringExtra("pkg")
 
+                    if (pkg == ALL_PACKAGES) {
+                        askApplyScope(latitude, longitude)
+                        return@let
+                    }
+
                     viewModel.setPattern(currentUserID(), pkg.toString(), BLocationManager.OWN_MODE)
                     viewModel.setLocation(currentUserID(), pkg.toString(), BLocation(latitude, longitude))
 
@@ -140,6 +147,67 @@ class FakeManagerActivity : BaseActivity() {
             }
         }
 
+
+    /** Pilih lokasi di peta lalu terapkan ke semua aplikasi sekaligus. */
+    private fun startApplyAll() {
+        val intent = Intent(this, FollowMyLocationOverlay::class.java)
+        intent.putExtra("pkg", ALL_PACKAGES)
+        locationResult.launch(intent)
+    }
+
+    private fun askApplyScope(latitude: Double, longitude: Double) {
+        MaterialDialog(this).show {
+            title(R.string.fake_apply_all_title)
+            message(text = getString(R.string.fake_apply_all_message, latitude.toString(), longitude.toString()))
+            positiveButton(R.string.fake_apply_this_space) {
+                applyToAll(listOf(currentUserID()), latitude, longitude)
+            }
+            negativeButton(R.string.fake_apply_all_spaces) {
+                val ids = try {
+                    BlackBoxCore.get().users.map { it.id }
+                } catch (e: Exception) {
+                    listOf(currentUserID())
+                }
+                applyToAll(ids.ifEmpty { listOf(currentUserID()) }, latitude, longitude)
+            }
+            neutralButton(R.string.cancel)
+        }
+    }
+
+    private fun applyToAll(userIds: List<Int>, latitude: Double, longitude: Double) {
+        Thread {
+            var total = 0
+            val location = BLocation(latitude, longitude)
+            for (userId in userIds) {
+                val apps = try {
+                    BlackBoxCore.get().getInstalledApplications(0, userId)
+                } catch (e: Exception) {
+                    emptyList()
+                }
+                for (app in apps) {
+                    try {
+                        BLocationManager.get().setPattern(userId, app.packageName, BLocationManager.OWN_MODE)
+                        BLocationManager.get().setLocation(userId, app.packageName, location)
+                        total++
+                    } catch (e: Exception) {
+                        android.util.Log.e(TAG, "Gagal atur lokasi ${app.packageName}: ${e.message}")
+                    }
+                }
+            }
+            runOnUiThread {
+                toast(getString(R.string.fake_apply_all_done, total, userIds.size))
+                loadAppList()
+            }
+        }.start()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.fake_apply_all) {
+            startApplyAll()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
 
     private fun filterApp(newText: String) {
         val newList = this.appList.filter {
@@ -176,6 +244,8 @@ class FakeManagerActivity : BaseActivity() {
 
 
     companion object {
+        private const val ALL_PACKAGES = "*ALL*"
+
         fun start(context: Context) {
             val intent = Intent(context, FakeManagerActivity::class.java)
             context.startActivity(intent)

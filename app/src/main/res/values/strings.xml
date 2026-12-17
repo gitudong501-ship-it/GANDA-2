@@ -13,6 +13,12 @@
     <string name="fake_location">Lokasi Palsu (Percobaan)</string>
     <string name="real_location">Lokasi Asli</string>
     <string name="set_location">Lokasi palsu berhasil diatur: %s - %s</string>
+    <string name="fake_apply_all">Atur Semua Aplikasi Serentak</string>
+    <string name="fake_apply_all_title">Terapkan lokasi ini ke…</string>
+    <string name="fake_apply_all_message">Lokasi terpilih: %1$s, %2$s</string>
+    <string name="fake_apply_this_space">Ruang ini saja</string>
+    <string name="fake_apply_all_spaces">Semua ruang</string>
+    <string name="fake_apply_all_done">Lokasi palsu diterapkan ke %1$d aplikasi di %2$d ruang</string>
     <string name="close_fake_location">Matikan Lokasi Palsu</string>
     <string name="close_app_fake_location">Matikan Lokasi Palsu untuk %s</string>
     <string name="close_fake_location_success">Lokasi Palsu untuk %s berhasil dimatikan</string>
